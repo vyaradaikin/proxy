@@ -4,6 +4,7 @@
     - ru
     - non_ru
     - monitoring
+    - applications
   become: true
   vars_files:
     - ../group_vars/all.yml

@@ -75,3 +75,26 @@ scrape_configs:
         target_label: target
       - target_label: __address__
         replacement: {{ monitoring_blackbox_listen_address }}:{{ monitoring_blackbox_port }}
+
+{% if monitoring_blackbox_http_targets | length > 0 %}
+  - job_name: blackbox_http
+    metrics_path: /probe
+    params:
+      module:
+        - http_2xx
+    static_configs:
+{% for target in monitoring_blackbox_http_targets %}
+      - targets:
+          - "{{ target.address }}"
+        labels:
+          instance: "{{ target.name }}"
+          application: "{{ target.application | default('other') }}"
+{% endfor %}
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: target
+      - target_label: __address__
+        replacement: "{{ monitoring_blackbox_listen_address }}:{{ monitoring_blackbox_port }}"
+{% endif %}

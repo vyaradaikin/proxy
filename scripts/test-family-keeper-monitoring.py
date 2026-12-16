@@ -8,6 +8,8 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATES = ROOT / "ansible/roles/monitoring_server/templates"
 environment = Environment(loader=FileSystemLoader(str(TEMPLATES)), undefined=StrictUndefined)
+# Ansible provides a bool filter that vanilla Jinja does not.
+environment.filters["bool"] = lambda value: str(value).lower() in ("true", "1", "yes", "on")
 values = {
     "monitoring_prometheus_scrape_interval": "30s",
     "monitoring_prometheus_evaluation_interval": "30s",

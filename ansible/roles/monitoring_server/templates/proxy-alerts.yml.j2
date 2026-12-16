@@ -107,3 +107,25 @@ groups:
         annotations:
           summary: "Probe failed for {{ "{{" }} $labels.instance {{ "}}" }}"
           description: "Blackbox probe to {{ "{{" }} $labels.target {{ "}}" }} failed."
+
+{% if monitoring_blackbox_http_targets | length > 0 %}
+  - name: applications-http
+    rules:
+      - alert: ApplicationHttpProbeFailed
+        expr: probe_success{job="blackbox_http"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "HTTP health probe failed on {{ "{{" }} $labels.instance {{ "}}" }}"
+          description: "Blackbox probe for {{ "{{" }} $labels.target {{ "}}" }} has failed for 2 minutes."
+
+      - alert: ApplicationHttpSlow
+        expr: probe_duration_seconds{job="blackbox_http"} > {{ monitoring_alert_http_probe_duration_seconds }}
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Slow HTTP health probe on {{ "{{" }} $labels.instance {{ "}}" }}"
+          description: "Health probe duration is {{ "{{" }} $value {{ "}}" }} seconds."
+{% endif %}

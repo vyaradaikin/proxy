@@ -93,6 +93,9 @@ monitoring_self_node_target:
   name: monitoring
   address: "127.0.0.1:{{ monitoring_node_exporter_port }}"
 monitoring_scrape_source_ips: []
+# Optional application-level HTTPS health probes from monitoring01.
+monitoring_blackbox_http_targets: []
+monitoring_alert_http_probe_duration_seconds: 3
 monitoring_wg_metrics_enabled: true
 monitoring_speedtest_metrics_enabled: true
 monitoring_speedtest_interval: 6h

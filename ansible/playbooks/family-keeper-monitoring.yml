@@ -1,0 +1,32 @@
+---
+# Target only the existing monitoring server. Does not touch RU/non-RU gateways.
+- name: Configure Family Keeper health monitoring
+  hosts: monitoring
+  become: true
+  vars_files:
+    - ../group_vars/all.yml
+  pre_tasks:
+    - name: Load local overrides
+      ansible.builtin.include_vars: ../group_vars/all/local.yml
+      ignore_errors: true
+
+    - name: Load vault secrets
+      ansible.builtin.include_vars: ../group_vars/all/vault.yml
+      ignore_errors: true
+      no_log: true
+
+    - name: Require monitoring node and opt-in
+      ansible.builtin.assert:
+        that:
+          - monitoring_server_hosts == 'monitoring'
+          - monitoring_server_enabled | bool
+        fail_msg: "Set monitoring_server_hosts: monitoring and monitoring_server_enabled: true in ignored local.yml"
+
+    - name: Require HTTPS health targets
+      ansible.builtin.assert:
+        that:
+          - monitoring_blackbox_http_targets | length > 0
+          - monitoring_blackbox_http_targets | selectattr('address', 'match', '^https://') | list | length == monitoring_blackbox_http_targets | length
+        fail_msg: "Configure monitoring_blackbox_http_targets with HTTPS URLs in ignored local.yml"
+  roles:
+    - monitoring_server

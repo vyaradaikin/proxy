@@ -18,3 +18,9 @@ all:
     #   hosts:
     #     monitoring:
     #       ansible_host: 192.0.2.20
+    # Optional application server exporters. Only enable after configuring a
+    # private monitoring network or source-restricted firewall on app hosts.
+    # applications:
+    #   hosts:
+    #     littleone:
+    #       ansible_host: 192.0.2.30
